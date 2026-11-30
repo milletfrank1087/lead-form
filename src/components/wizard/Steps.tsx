@@ -9,6 +9,7 @@ import {
   SPEED_PHRASE,
   SPEED_SHORT,
   TIER_PHRASE,
+  WHATSAPP_REPLY_ETA,
   ZONES,
   type Errors,
   type FieldKey,
@@ -867,7 +868,7 @@ export function DoneScreen({ data, env, waMessage, waHref, onWhatsappTap, onCopy
           <p className="wa-hint" style={{ justifyContent: "center", marginBottom: 9 }}>
             <IconInfo />
             <span>
-              Want a faster answer? WhatsApp is usually <b>15–30 min</b>.
+              Want a faster answer? On WhatsApp we almost always reply in <b>{WHATSAPP_REPLY_ETA}</b>.
             </span>
           </p>
           <a className="wa-btn" href={waHref} rel="noopener" onClick={onWhatsappTap}>

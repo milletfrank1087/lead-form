@@ -38,9 +38,24 @@ export const SPEEDS: readonly { v: Speed; t: string; s: string; tier: string }[]
   { v: "24h", t: "Within 24 hours", s: "Next day is fine", tier: "Standard" },
 ];
 
+/**
+ * How fast the desk answers on WhatsApp, said once so the channel row and the success screen can't
+ * disagree. It is a statement about the CRM's pacing (first outreach 150–420 s on the dashboard
+ * Settings page, plus the scan interval and a 30–110 s send delay; replies inside a chat are faster).
+ * If that pacing is ever slowed, change this string in the same release, or the form is promising
+ * a speed the desk no longer keeps.
+ */
+export const WHATSAPP_REPLY_ETA = "5–10 min";
+
 /** WhatsApp is listed first and carries the fastest reply chip on purpose. */
 export const CHANNELS: readonly { v: Channel; t: string; s: string; eta: string; hot?: boolean }[] = [
-  { v: "whatsapp", t: "WhatsApp", s: "Fastest — usually within 30 min", eta: "15–30 min", hot: true },
+  {
+    v: "whatsapp",
+    t: "WhatsApp",
+    s: `Fastest — we almost always reply in ${WHATSAPP_REPLY_ETA}`,
+    eta: WHATSAPP_REPLY_ETA,
+    hot: true,
+  },
   { v: "telegram", t: "Telegram", s: "We reply in 1–2 hours", eta: "1–2 hrs" },
   { v: "email", t: "Email", s: "We reply within 24 hours", eta: "24 hrs" },
 ];
