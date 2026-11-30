@@ -369,11 +369,15 @@ const Tracking = (function () {
    */
   function trackLeadBrowser(leadMeta, maybeEventId) {
     const finalEventId = maybeEventId || generateEventId('Lead');
+    // Never send the applicant's credit band or employment as event parameters:
+    // Meta's financial-attribute rules treat them as restricted custom data.
+    // Qualification is signalled by WHICH event fires (see trackQualifiedLeadBrowser),
+    // never by a value attached to it.
     const metaParams = {
       content_name: 'Stateside American Verifier',
-      content_category: (leadMeta && leadMeta.creditScore) || 'verifier-lead',
+      content_category: 'verifier-lead',
       content_type: 'lead',
-      status: (leadMeta && leadMeta.employed) || 'submitted',
+      status: 'submitted',
     };
 
     const tiktokParams = {
@@ -392,6 +396,22 @@ const Tracking = (function () {
 
     fireMetaPixel('Lead', metaParams, finalEventId);
     fireTikTokPixel('SubmitForm', tiktokParams, finalEventId);
+    return finalEventId;
+  }
+
+  /**
+   * QualifiedLead is a custom event: it fires ONLY for applicants whose stated
+   * band sits entirely at/above the partner bar. It carries no band value, no
+   * score and no reason — the event existing is the whole signal. The server
+   * sends the same event name + eventId through CAPI, so Meta deduplicates.
+   */
+  function trackQualifiedLeadBrowser(maybeEventId) {
+    const finalEventId = maybeEventId || generateEventId('QualifiedLead');
+    if (typeof window.fbq !== 'undefined') {
+      try {
+        window.fbq('trackCustom', 'QualifiedLead', {}, { eventID: finalEventId });
+      } catch (_e) {}
+    }
     return finalEventId;
   }
 
@@ -458,6 +478,7 @@ const Tracking = (function () {
     trackViewContent,
     fireFormStartedOnce,
     trackLeadBrowser,
+    trackQualifiedLeadBrowser,
     trackFormEvent,
     setUserEmail,
     getUserEmailHash,

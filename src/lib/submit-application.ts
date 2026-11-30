@@ -17,6 +17,8 @@ export type ApplicationPayload = {
   campaign: string;
 };
 
+import { QUALIFIED_BANDS } from "./wizard/options";
+
 type TrackingGlobal = {
   generateEventId: (eventName: string) => string;
   getFullTrackingPayload: (eventId?: string) => Record<string, unknown>;
@@ -26,6 +28,7 @@ type TrackingGlobal = {
     leadMeta?: { creditScore?: string; employed?: string },
     eventId?: string,
   ) => string;
+  trackQualifiedLeadBrowser: (eventId?: string) => string;
   trackFormEvent: (
     eventType: string,
     details?: string | null,
@@ -65,6 +68,18 @@ export async function submitApplication(payload: ApplicationPayload): Promise<vo
     ? window.Tracking.getFullTrackingPayload(leadEventId)
     : { eventId: leadEventId, sourceUrl: window.location.href };
 
+  // QualifiedLead exists only for bands entirely at/above the partner bar. The id is
+  // shared by the browser pixel and the server's CAPI copy so Meta counts it once.
+  // The band itself is never attached to the event.
+  const qualified = QUALIFIED_BANDS.includes(payload.creditScore);
+  const qualifiedEventId =
+    qualified && window.Tracking
+      ? window.Tracking.generateEventId("QualifiedLead")
+      : null;
+  if (qualifiedEventId) {
+    trackingPayload.qualifiedEventId = qualifiedEventId;
+  }
+
   const timeToSubmitMs = window.FunnelMonitor?.getElapsedMs
     ? window.FunnelMonitor.getElapsedMs()
     : null;
@@ -97,6 +112,9 @@ export async function submitApplication(payload: ApplicationPayload): Promise<vo
       { creditScore: payload.creditScore, employed: payload.employed },
       leadEventId,
     );
+    if (qualifiedEventId) {
+      window.Tracking.trackQualifiedLeadBrowser(qualifiedEventId);
+    }
   }
 
   if (window.FunnelMonitor) {

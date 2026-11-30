@@ -18,12 +18,15 @@ const storeCampaign = (campaign: string): void => {
 
 /**
  * Resolves the marketing campaign for this visit.
- * A `?campaign=` URL value wins and is remembered; otherwise the remembered one is used, then "default".
+ * A `?campaign=` URL value wins, then `?utm_campaign=` (what ad platforms actually
+ * send — reading only `campaign` is why the CRM showed "default" for paid leads),
+ * then the remembered one, then "default".
  */
-export const resolveCampaign = (fromUrl: string | null): string => {
-  if (fromUrl) {
-    storeCampaign(fromUrl);
-    return fromUrl;
+export const resolveCampaign = (fromUrl: string | null, utmCampaign?: string | null): string => {
+  const value = fromUrl || utmCampaign;
+  if (value) {
+    storeCampaign(value);
+    return value;
   }
   return readStoredCampaign() || "default";
 };

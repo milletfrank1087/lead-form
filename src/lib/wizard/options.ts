@@ -7,16 +7,26 @@
  *    for outreach at all (leads_sync.py).
  */
 
-export type CreditBand = "750+" | "700-749" | "600-699" | "below-600";
+export type CreditBand = "750+" | "700-749" | "650-699" | "600-649" | "below-600";
 export type Speed = "1h" | "day" | "24h";
 export type Channel = "whatsapp" | "telegram" | "email";
 
+/**
+ * The 600s are split at 650 on purpose: 650 is the partner's bar, so a band that
+ * straddles it ("600-699") can never say which side an applicant is on. The CRM
+ * accepts both new values (its BAND_EDGES table has carried them all along);
+ * a saved draft holding the retired "600-699" simply re-asks this one field.
+ */
 export const CREDIT_BANDS: readonly { v: CreditBand; t: string; s: string }[] = [
   { v: "750+", t: "750+", s: "Excellent" },
   { v: "700-749", t: "700–749", s: "Very good" },
-  { v: "600-699", t: "600–699", s: "Good" },
+  { v: "650-699", t: "650–699", s: "Good" },
+  { v: "600-649", t: "600–649", s: "Getting there" },
   { v: "below-600", t: "Below 600", s: "Still building" },
 ];
+
+/** Bands that sit entirely at or above the partner's 650 bar. */
+export const QUALIFIED_BANDS: readonly string[] = ["650-699", "700-749", "750+"];
 
 /**
  * Speed labels only. The old "rate tier" framing is gone: pay is per completed check, so this now

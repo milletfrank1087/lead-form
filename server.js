@@ -10,6 +10,7 @@ import { visitors, getClientInfo, getOrCreateVisitor } from './lib/visitors.js';
 import {
   trackEvent,
   trackLead,
+  trackQualifiedLead,
   getTrackingConfig,
   isTrackingEnabled,
   getRecentCapiEvents,
@@ -583,6 +584,38 @@ async function handleCreateLead(req, res) {
     } catch (err) {      // A CAPI failure must not cost the applicant: the lead is already saved.
       console.error('[API /api/leads] CAPI failed but lead is saved:', err.message);
       capiStatus = { meta: 'ERR', tiktok: 'ERR' };
+    }
+
+    // QualifiedLead: only for bands entirely at/above the partner bar, and only
+    // with the browser's shared eventId so the pixel copy dedupes against this
+    // one. No band or score is attached. A failure here never costs the lead.
+    if (tracking.qualifiedEventId) {
+      try {
+        await trackQualifiedLead(
+          {
+            leadId,
+            visitorId: visitor.id,
+            firstName: String(firstName).trim(),
+            lastName: String(lastName).trim(),
+            email: String(email).trim().toLowerCase(),
+            phone: String(phone).trim(),
+            city: String(city).trim(),
+            state: String(state).trim(),
+            creditScore: String(creditScore).trim(),
+          },
+          {
+            eventId: tracking.qualifiedEventId,
+            sourceUrl,
+            fbp,
+            fbc,
+            ttp,
+            ttclid,
+          },
+          clientInfo
+        );
+      } catch (err) {
+        console.error('[API /api/leads] QualifiedLead CAPI failed, lead saved:', err.message);
+      }
     }
 
     const metaCapiOk = capiStatus?.meta === '✓';

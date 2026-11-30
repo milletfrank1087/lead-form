@@ -41,6 +41,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- The app is a JS bundle. Without JS (and for crawlers, which do not run it) the page had no readable
+         content at all, only a title - bad for the ad-review check that compares the ad against its
+         destination. This static block mirrors the offer so the landing page says the same thing as the ad. -->
+    <noscript>
+      <div style="max-width:640px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;line-height:1.55;color:#111">
+        <h1 style="font-size:26px;margin:0 0 16px">Get paid to prove you're American</h1>
+        <p style="margin:0 0 14px">Brands overseas need a real American behind them to sell here. That is the whole job.</p>
+        <p style="margin:0 0 14px">If you are 18 or over, live in the US, and have good credit, you get matched with a brand. You confirm that it is really you, and you are paid $50 a check, every two weeks.</p>
+        <p style="margin:0 0 14px">No experience needed. No daily work. No fee to apply. About 2 minutes.</p>
+        <p style="margin:0">Applications are open: <a href="/apply">statesidepartners.online/apply</a></p>
+      </div>
+    </noscript>
     <script src="/page-monitor.js"></script>
     <script src="/tracking.js"></script>
     <script type="module" src="/src/main.tsx"></script>

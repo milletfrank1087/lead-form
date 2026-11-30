@@ -354,7 +354,8 @@ export function CreditStep({ data, errors, set }: StepCtx) {
       <Eyebrow text="02 / Credit" />
       <Title>A rough idea of your credit</Title>
       <Sub>
-        Just a rough idea, so we know you qualify. Checking your own score costs nothing.
+        Just a rough idea, so we know you qualify. Most partner slots need a score of 650 or
+        higher. Checking your own score costs nothing.
       </Sub>
 
       <div className="fields stag" style={stag(3)}>

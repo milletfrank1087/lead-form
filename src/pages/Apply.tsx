@@ -64,7 +64,9 @@ const currentWz = (): number | null => {
 
 const Apply = () => {
   const [searchParams] = useSearchParams();
-  const [campaign] = useState(() => resolveCampaign(searchParams.get("campaign")));
+  const [campaign] = useState(() =>
+    resolveCampaign(searchParams.get("campaign"), searchParams.get("utm_campaign")),
+  );
   const [referralCode] = useState(() =>
     (searchParams.get("ref") || searchParams.get("referral") || "").toUpperCase(),
   );
