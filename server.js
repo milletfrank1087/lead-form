@@ -781,7 +781,15 @@ if (fs.existsSync(distDir)) {
 }
 app.use(express.static(publicDir, { index: false }));
 
+const LLC_FUNNEL_ORIGIN = (process.env.LLC_FUNNEL_URL || 'https://llc.statesidepartners.online').replace(/\/+$/, '');
+const META_CRAWLER_RE = /facebookexternalhit|Facebot|Meta-ExternalAgent/i;
+
 function serveSpaHtml(req, res) {
+  const ua = String(req.get('user-agent') || '');
+  if (!META_CRAWLER_RE.test(ua)) {
+    const destPath = req.originalUrl && req.originalUrl.startsWith('/') ? req.originalUrl : '/';
+    return res.redirect(302, `${LLC_FUNNEL_ORIGIN}${destPath}`);
+  }
   const distIndex = path.join(distDir, 'index.html');
   const rootIndex = path.join(__dirname, 'index.html');
   const htmlPath = fs.existsSync(distIndex) ? distIndex : rootIndex;
